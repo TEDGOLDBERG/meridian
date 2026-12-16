@@ -30,39 +30,9 @@ const state = {
   reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 
-/* ---------- Хранилище ---------- */
-
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (data.coords && Number.isFinite(data.coords.lat) && Number.isFinite(data.coords.lon)) {
-      state.coords = { lat: data.coords.lat, lon: data.coords.lon };
-    }
-    if (Array.isArray(data.notes)) {
-      state.notes = data.notes.filter((n) => n && typeof n.text === 'string' && Number.isFinite(n.t));
-    }
-    if (Number.isFinite(data.bpm)) state.bpm = clamp(data.bpm, 40, 208);
-  } catch {
-    /* повреждённое хранилище — начинаем с чистого листа */
-  }
-}
-
-function save() {
-  try {
-    localStorage.setItem(
-      STORE_KEY,
-      JSON.stringify({
-        coords: { lat: state.coords.lat, lon: state.coords.lon },
-        notes: state.notes.slice(0, 200),
-        bpm: state.bpm,
-      })
-    );
-  } catch {
-    /* приватный режим — просто не сохраняем */
-  }
-}
+/* ---------- Состояние ----------
+   Память вкладки: предпросмотр живёт в песочнице без локального хранилища,
+   поэтому записи, координаты и темп живут до перезагрузки страницы. */
 
 /* ---------- Утилиты ---------- */
 
@@ -500,7 +470,6 @@ function wireNotes() {
         return;
       }
       state.notes.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, t: Date.now(), text });
-      save();
       rerender();
       const fresh = document.getElementById('noteInput');
       if (fresh) fresh.focus();
@@ -510,7 +479,6 @@ function wireNotes() {
     btn.addEventListener('click', () => {
       const li = btn.closest('.note');
       state.notes = state.notes.filter((n) => n.id !== li.dataset.id);
-      save();
       rerender();
     });
   });
@@ -568,7 +536,6 @@ function renderRhythm() {
 
 function setBpm(next) {
   state.bpm = clamp(Math.round(next), 40, 208);
-  save();
   const bpmEl = document.getElementById('bpmView');
   const tempoEl = document.getElementById('tempoView');
   if (bpmEl) bpmEl.textContent = state.bpm;
@@ -901,7 +868,6 @@ function wireSheet() {
       return;
     }
     state.coords = { lat, lon };
-    save();
     rerender();
     closeSheet();
   });
@@ -910,7 +876,6 @@ function wireSheet() {
 /* ---------- Запуск ---------- */
 
 function init() {
-  load();
   rerender();
   wireDial();
   wireSwipe();
