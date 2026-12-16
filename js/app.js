@@ -10,8 +10,9 @@ import {
 } from './astro.js';
 
 const STORE_KEY = 'meridian.v1';
-const JERUSALEM = { lat: 31.769, lon: 35.2163, name: 'ИЕРУСАЛИМ' };
-const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jerusalem';
+const BROWSER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jerusalem';
+/* Пояс задаётся точкой наблюдения: у Иерусалима он свой, у введённых координат — системный. */
+const JERUSALEM = { lat: 31.769, lon: 35.2163, name: 'ИЕРУСАЛИМ', tz: 'Asia/Jerusalem' };
 
 const BANDS = [
   { id: 'time', label: 'ВРЕМЯ' },
@@ -19,6 +20,8 @@ const BANDS = [
   { id: 'notes', label: 'ЗАПИСИ' },
   { id: 'rhythm', label: 'РИТМ' },
 ];
+
+const zone = () => state.coords.tz || BROWSER_ZONE;
 
 const state = {
   band: 0,
@@ -40,7 +43,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const fmtTime = (ms) =>
   new Intl.DateTimeFormat('ru-RU', {
-    timeZone: TZ,
+    timeZone: zone(),
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -48,7 +51,7 @@ const fmtTime = (ms) =>
 
 const fmtClockParts = (ms) => {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TZ,
+    timeZone: zone(),
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -60,7 +63,7 @@ const fmtClockParts = (ms) => {
 
 const fmtDate = (ms) => {
   const parts = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: TZ,
+    timeZone: zone(),
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -72,7 +75,7 @@ const fmtDate = (ms) => {
 
 const localParts = (ms) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ,
+    timeZone: zone(),
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -111,7 +114,7 @@ const placeLabel = () =>
 
 function dayContext(now) {
   const { lat, lon } = state.coords;
-  return localSolarDay(now, TZ, lat, lon);
+  return localSolarDay(now, zone(), lat, lon);
 }
 
 /* ---------- Звук ---------- */
@@ -240,9 +243,9 @@ function renderTime() {
   const year = localParts(now).y;
   const total = isLeap(year) ? 366 : 365;
   const day = dayContext(now);
-  const dayStart = startOfLocalDay(now, TZ);
+  const dayStart = startOfLocalDay(now, zone());
   const pct = (t) => (((t - dayStart) / 86400000) * 100).toFixed(2);
-  const offset = timeZoneOffset(now, TZ) / 3600000;
+  const offset = timeZoneOffset(now, zone()) / 3600000;
   const offsetText = `UTC${offset >= 0 ? '+' : '−'}${Math.abs(offset) % 1 ? Math.abs(offset).toFixed(1) : Math.abs(offset)}`;
 
   let footText;
@@ -336,7 +339,7 @@ function skyChart(now, day) {
   const altMax = 90;
   const altMin = -20;
 
-  const dayStart = startOfLocalDay(now, TZ);
+  const dayStart = startOfLocalDay(now, zone());
   const x = (t) => left + clamp((t - dayStart) / 86400000, 0, 1) * (right - left);
   const y = (alt) => top + ((altMax - alt) / (altMax - altMin)) * (H - top - 10);
   const horizonY = y(0);
@@ -747,16 +750,10 @@ function wireDial() {
   dial.el.addEventListener('pointerup', end);
   dial.el.addEventListener('pointercancel', end);
 
+  /* Стрелки обрабатывает общий обработчик страницы: иначе при фокусе на шкале
+     событие срабатывает дважды и полоса перескакивает через одну. */
   dial.el.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      commitBand(state.band + 1);
-      animateDialTo(state.band);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      commitBand(state.band - 1);
-      animateDialTo(state.band);
-    } else if (e.key === 'Home') {
+    if (e.key === 'Home') {
       e.preventDefault();
       commitBand(0);
       animateDialTo(0);
@@ -841,7 +838,7 @@ function openSheet() {
   lastFocus = document.activeElement;
   document.getElementById('latInput').value = state.coords.lat.toFixed(4);
   document.getElementById('lonInput').value = state.coords.lon.toFixed(4);
-  document.getElementById('tzNote').textContent = `Часовой пояс: ${TZ.replace('_', ' ')} · по системным настройкам`;
+  document.getElementById('tzNote').textContent = `Часовой пояс: ${zone().replace(/_/g, ' ')}`;
   sheet.hidden = false;
   document.body.style.overflow = 'hidden';
   document.getElementById('sheetTitle').focus?.();
@@ -867,7 +864,7 @@ function wireSheet() {
       document.getElementById('tzNote').textContent = 'Проверьте координаты: широта до ±89,9, долгота до ±179,9';
       return;
     }
-    state.coords = { lat, lon };
+    state.coords = { lat, lon, name: 'ТОЧКА НАБЛЮДЕНИЯ', tz: BROWSER_ZONE };
     rerender();
     closeSheet();
   });

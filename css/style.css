@@ -244,7 +244,7 @@ body::after {
 .time__hm {
   font-family: var(--font-mono);
   font-weight: 300;
-  font-size: clamp(54px, 19.5cqw, 82px);
+  font-size: clamp(54px, 24cqw, 100px);
   line-height: 0.9;
   letter-spacing: -0.05em;
   color: var(--ink);
@@ -260,8 +260,8 @@ body::after {
 }
 
 .time__date {
-  margin: 12px 0 0;
-  font-size: 12px;
+  margin: 10px 0 0;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -278,7 +278,7 @@ body::after {
 
 .time__day {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 16px;
 }
 
 .time__daycap {
@@ -302,8 +302,8 @@ body::after {
 
 .daybar {
   position: relative;
-  height: 9px;
-  border-radius: 5px;
+  height: 13px;
+  border-radius: 7px;
   background: rgba(36, 37, 29, 0.09);
   box-shadow: inset 0 1px 2px rgba(36, 37, 29, 0.18);
   margin-bottom: 16px;
@@ -313,7 +313,7 @@ body::after {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 5px;
+  border-radius: 7px;
   background: linear-gradient(90deg, #d8a556, #c98a3c 55%, #bb7433);
   box-shadow: 0 0 10px rgba(201, 138, 60, 0.35);
 }
@@ -342,9 +342,9 @@ body::after {
 
 .daybar__mark {
   position: absolute;
-  top: 12px;
+  top: 17px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 8.5px;
   color: var(--ink-faint);
   transform: translateX(-50%);
   white-space: nowrap;
@@ -355,7 +355,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--hair);
   font-size: 11px;
   color: var(--ink-soft);
@@ -401,7 +401,7 @@ body::after {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 6px 0 8px;
+  margin: 4px 0 6px;
 }
 
 .sky__nownum {
@@ -423,8 +423,8 @@ body::after {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 8px 0 0;
-  margin-top: 8px;
+  padding: 7px 0 0;
+  margin-top: 6px;
   border-top: 1px solid var(--hair);
 }
 
