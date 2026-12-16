@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#15160f" />
+<title>Меридиан — карманный альманах</title>
+<meta name="description" content="Карманный прибор: точное время, путь солнца над Иерусалимом, записи и метроном. Всё считается локально." />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323261f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23b98d4e' stroke-width='1.5'/%3E%3Cpath d='M16 8v8l5 3' stroke='%23b98d4e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <main class="stage">
+    <section class="device" aria-label="Прибор «Меридиан»">
+      <div class="device__crown">
+        <span class="device__brand">МЕРИДИАН</span>
+        <span class="device__model">альманах · поле 01</span>
+      </div>
+
+      <div class="screen">
+        <div class="screen__grain" aria-hidden="true"></div>
+        <header class="screen__status">
+          <span id="statusBand">ВРЕМЯ</span>
+          <span id="statusPlace">31.77° С.Ш. · 35.22° В.Д.</span>
+        </header>
+        <div class="screen__view" id="view" role="region" aria-live="polite" aria-label="Экран прибора"></div>
+      </div>
+
+      <div class="dial">
+        <div class="dial__scale" aria-hidden="true">
+          <span class="dial__ticks"></span>
+          <span class="dial__horizon"></span>
+          <span class="dial__needle" id="needle"></span>
+        </div>
+        <div class="dial__labels" role="group" aria-label="Полосы прибора">
+          <button class="dial__label is-active" aria-pressed="true" data-band="0">ВРЕМЯ</button>
+          <button class="dial__label" aria-pressed="false" data-band="1">НЕБО</button>
+          <button class="dial__label" aria-pressed="false" data-band="2">ЗАПИСИ</button>
+          <button class="dial__label" aria-pressed="false" data-band="3">РИТМ</button>
+        </div>
+        <div class="dial__roller" id="roller" role="slider" tabindex="0" aria-label="Шкала полос" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="Время">
+          <span class="dial__knurl" aria-hidden="true"></span>
+          <span class="dial__cap dial__cap--l" aria-hidden="true"></span>
+          <span class="dial__cap dial__cap--r" aria-hidden="true"></span>
+        </div>
+        <p class="dial__hint">крутите шкалу · ← →</p>
+      </div>
+
+      <div class="device__foot">
+        <button class="plate-btn" id="aboutBtn" type="button">о приборе</button>
+        <span class="device__serial">№ 001 · ИЕРУСАЛИМ</span>
+      </div>
+    </section>
+
+    <p class="stage__note">Собрано вручную. Ни одного запроса к серверу после загрузки.</p>
+  </main>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet__scrim" data-close></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <h2 class="sheet__title" id="sheetTitle">О приборе</h2>
+      <p class="sheet__lead">
+        «Меридиан» — карманный альманах. Время, путь солнца, короткие записи и метроном в одном
+        корпусе. Все вычисления идут на вашем устройстве: ни аналитики, ни трекеров, ни запросов
+        к серверу.
+      </p>
+
+      <form class="coords" id="coordsForm">
+        <p class="sheet__label">Точка наблюдения</p>
+        <div class="coords__row">
+          <label class="field">
+            <span>Широта</span>
+            <input id="latInput" type="number" step="0.0001" min="-89.9" max="89.9" inputmode="decimal" />
+          </label>
+          <label class="field">
+            <span>Долгота</span>
+            <input id="lonInput" type="number" step="0.0001" min="-179.9" max="179.9" inputmode="decimal" />
+          </label>
+        </div>
+        <p class="coords__tz" id="tzNote"></p>
+        <button class="ink-btn" type="submit">Сохранить точку</button>
+      </form>
+
+      <dl class="keys">
+        <div><dt>← →</dt><dd>переключение полос</dd></div>
+        <div><dt>1–4</dt><dd>полоса напрямую</dd></div>
+        <div><dt>пробел</dt><dd>пуск и стоп метронома</dd></div>
+        <div><dt>+ / −</dt><dd>держать — темп меняется быстрее</dd></div>
+      </dl>
+      <p class="sheet__fine">Расчёт солнца — по алгоритмам NOAA, фаза луны — по синодическому циклу. Погрешность времени восхода около минуты.</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
